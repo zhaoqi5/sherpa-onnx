@@ -8,6 +8,18 @@ function(download_onnxruntime)
   message(STATUS "CMAKE_SYSTEM_PROCESSOR: ${CMAKE_SYSTEM_PROCESSOR}")
   if(SHERPA_ONNX_ENABLE_WASM)
     include(onnxruntime-wasm-simd)
+  elseif(CMAKE_SYSTEM_NAME STREQUAL Linux AND CMAKE_SYSTEM_PROCESSOR STREQUAL loongarch64)
+    # LoongArch 64-bit, e.g., Loongson 3A5000/3A6000/3C5000.
+    #
+    # There are no official pre-compiled onnxruntime binaries for it, so
+    # unlike the other architectures the included files do not download
+    # anything by default; see cmake/onnxruntime-linux-loongarch64.cmake for
+    # how to provide onnxruntime.
+    if(BUILD_SHARED_LIBS)
+      include(onnxruntime-linux-loongarch64)
+    else()
+      include(onnxruntime-linux-loongarch64-static)
+    endif()
   elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL riscv64)
     if(SHERPA_ONNX_ENABLE_SPACEMIT)
       include(onnxruntime-linux-riscv64-spacemit)

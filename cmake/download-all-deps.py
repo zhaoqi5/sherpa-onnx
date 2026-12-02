@@ -238,8 +238,27 @@ def select_onnxruntime_deps(cmake_dir):
     if os_choice == "Linux":
         arch = select_menu(
             "Select architecture:",
-            ["x86_64", "aarch64", "arm", "riscv64"],
+            ["x86_64", "aarch64", "arm", "riscv64", "loongarch64"],
         )
+
+        if arch == "loongarch64":
+            # onnxruntime has no pre-compiled binaries for loongarch64, so
+            # there is usually nothing to download for it. See
+            # cmake/onnxruntime-linux-loongarch64.cmake
+            lib_type = select_menu(
+                "Select library type:",
+                ["shared", "static"],
+            )
+            suffix = "-static" if lib_type == "static" else ""
+            path = cmake_dir / f"onnxruntime-linux-loongarch64{suffix}.cmake"
+            deps = parse_url_and_hash(path)
+            if not deps:
+                print(
+                    "onnxruntime for loongarch64 is not pre-compiled; "
+                    "please build it yourself. "
+                    f"See {path}"
+                )
+            return deps
 
         if arch == "riscv64":
             variant = select_menu(
